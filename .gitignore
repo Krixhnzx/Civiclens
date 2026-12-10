@@ -1,0 +1,10 @@
+data/
+.browser-data/
+__pycache__/
+.venv/
+node_modules/
+frontend/dist/
+*.sqlite*
+*.key
+.env
+.env.*

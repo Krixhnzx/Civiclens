@@ -1,0 +1,80 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --accent: #6C63FF;
+    --accent2: #FF6584;
+    --accent3: #43E0A2;
+    --nav-h: 72px;
+  }
+  html { font-size: 16px; -webkit-text-size-adjust: 100%; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    -webkit-font-smoothing: antialiased;
+    overscroll-behavior: none;
+    background: #F5F4FF;
+  }
+  .dark body { background: #0F0E1A; }
+  * { box-sizing: border-box; scrollbar-width: none; -ms-overflow-style: none; }
+  *::-webkit-scrollbar { display: none; }
+  ::selection { background: rgba(108,99,255,0.2); }
+}
+
+@layer components {
+  .glass {
+    @apply bg-white/70 backdrop-blur-xl border border-white/30;
+  }
+  .dark .glass {
+    @apply bg-white/10 backdrop-blur-xl border border-white/10;
+  }
+  .glass-strong {
+    @apply bg-white/85 backdrop-blur-2xl border border-white/40;
+  }
+  .dark .glass-strong {
+    @apply bg-gray-900/85 backdrop-blur-2xl border border-white/10;
+  }
+  .card {
+    @apply rounded-3xl shadow-sm border;
+  }
+  .page-enter {
+    animation: fadeUp 0.35s ease both;
+  }
+  .btn-press {
+    @apply active:scale-95 transition-transform duration-150;
+  }
+  .font-syne { font-family: 'Syne', sans-serif; }
+  .font-dm { font-family: 'DM Sans', sans-serif; }
+
+  /* skeleton shimmer */
+  .skeleton {
+    background: linear-gradient(90deg, rgba(108,99,255,0.06) 25%, rgba(108,99,255,0.12) 50%, rgba(108,99,255,0.06) 75%);
+    background-size: 400px 100%;
+    animation: shimmer 1.5s infinite;
+    border-radius: 12px;
+  }
+  .dark .skeleton {
+    background: linear-gradient(90deg, rgba(255,255,255,0.04) 25%, rgba(255,255,255,0.08) 50%, rgba(255,255,255,0.04) 75%);
+    background-size: 400px 100%;
+    animation: shimmer 1.5s infinite;
+  }
+}
+
+@layer utilities {
+  .pb-safe {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  .pt-safe {
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+
+  .h-dvh {
+    height: 100dvh;
+  }
+
+  .min-h-dvh {
+    min-height: 100dvh;
+  }
+}

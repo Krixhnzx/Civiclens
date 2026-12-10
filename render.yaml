@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: civiclens
+    runtime: docker
+    plan: 0.5c-512mb
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /
+    disk:
+      name: civiclens-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: CIVIC_DATA
+        value: /var/data
+      - key: CIVIC_SECURE_COOKIE
+        value: "1"
