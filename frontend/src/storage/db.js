@@ -1,8 +1,29 @@
 export async function api(path, method = 'GET', data) {
+  let payload = data;
+  if (import.meta.env.MODE === 'vercel' && data) {
+    payload = {...data};
+    for (const [field, kind] of [['photo', 'photo'], ['audio', 'audio'], ['evidence', 'evidence']]) {
+      const value = payload[field];
+      if (typeof value !== 'string' || !value.startsWith('data:')) continue;
+      const match = value.match(/^data:([^;,]+)(?:;codecs=[^;,]+)?;base64,([\da-z+/]+={0,2})$/i);
+      if (!match) throw new Error('Invalid attachment encoding.');
+      let binary;
+      try { binary = atob(match[2]); } catch { throw new Error('Invalid attachment encoding.'); }
+      const bytes = Uint8Array.from(binary, character => character.charCodeAt(0));
+      const upload = await fetch('/api/uploads/' + kind, {
+        method: 'POST',
+        headers: {'Content-Type': match[1]},
+        body: bytes,
+      });
+      const uploaded = await upload.json();
+      if (!upload.ok) throw new Error(uploaded.error || 'Could not upload the attachment.');
+      payload[field] = {uploadId: uploaded.uploadId};
+    }
+  }
   const response = await fetch('/api' + path, {
     method,
-    headers: data === undefined ? undefined : {'Content-Type':'application/json'},
-    body: data === undefined ? undefined : JSON.stringify(data),
+    headers: payload === undefined ? undefined : {'Content-Type':'application/json'},
+    body: payload === undefined ? undefined : JSON.stringify(payload),
   });
   const result = await response.json();
   if (!response.ok) throw new Error(result.error || 'Request failed.');

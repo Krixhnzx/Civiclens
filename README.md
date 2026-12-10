@@ -13,6 +13,24 @@ npm start
 
 Open [http://127.0.0.1:3000](http://127.0.0.1:3000). Choose **Create account** for a citizen account. On Windows PowerShell, run `python -m pip install -r requirements.txt`, then `$env:CIVIC_PYTHON = "python"`, then `npm.cmd start`.
 
+## Deploy the full app to Vercel
+
+Vercel runs the frontend and API as a static build plus serverless functions. The Vercel version uses Supabase Postgres and a private Supabase Storage bucket because Vercel's function filesystem is not persistent.
+
+1. Create a Supabase project. In its SQL Editor, run [`supabase/schema.sql`](./supabase/schema.sql).
+2. In Supabase Storage, create a **private** bucket named `civiclens-media`. Keep its file-size limit at 4 MB or higher. Do not make this bucket public.
+3. Import the public [CivicLens GitHub repository](https://github.com/NithyanandamAA1-56/Civiclens) into Vercel. Keep the project root at the repository root; the checked-in `vercel.json` builds the frontend and configures the API function.
+4. Add these environment variables to the Vercel project for Production (and Preview if desired):
+   - `SUPABASE_DB_URL`: Supabase's Postgres connection string. Use the Supavisor transaction-pooler URL for serverless deployments.
+   - `SUPABASE_URL`: the Supabase project URL.
+   - `SUPABASE_SERVICE_ROLE_KEY`: the Supabase service-role key. This is server-only; never prefix it with `VITE_` or put it in frontend code.
+   - `CIVIC_AUDIT_KEY`: a persistent 64-character hexadecimal key. Generate one with `node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"` and paste it directly into Vercel's environment settings. Keep a secure backup; changing it invalidates audit signatures.
+5. Deploy from Vercel. After the build succeeds, open the assigned `*.vercel.app` HTTPS URL on phones. Register citizen accounts in the app.
+
+The Supabase free tier may be sufficient for a small trial, but it has storage, database, and availability limits. Check current provider terms and usage before sharing the app broadly. The deployed database and media are separate from the local `data` directory.
+
+To provision an authority account, set `SUPABASE_DB_URL`, `CIVIC_AUDIT_KEY`, and `CIVIC_AUTHORITY_PASSWORD` in a trusted local shell, then run `node scripts/provision-authority.mjs officer@example.org`. The authority password must be 12–128 characters. Never commit these values or send them in chat.
+
 ## Public deployment (Render)
 
 The `render.yaml` and `Dockerfile` configure CivicLens as an always-on Render web service. The service uses a persistent disk for its SQLite database and audit key, installs Python/Pillow for photo processing, and enables secure cookies. The persistent disk and always-on service may incur hosting charges; check the provider's current pricing before deployment.

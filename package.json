@@ -9,6 +9,12 @@
   "scripts": {
     "start": "node server.mjs",
     "test": "node --test",
-    "build": "node --check server.mjs && node --check analysis.mjs && npm --prefix frontend run build"
+    "build": "node --check server.mjs && node --check analysis.mjs && node --check \"api/[...path].mjs\" && node --check scripts/provision-authority.mjs && npm --prefix frontend run build",
+    "build:vercel": "node --check \"api/[...path].mjs\" && node --check scripts/provision-authority.mjs && npm --prefix frontend ci && npm --prefix frontend run build:vercel"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.120.0",
+    "postgres": "^4.3.0",
+    "sharp": "^0.35.6"
   }
 }
