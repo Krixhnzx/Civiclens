@@ -8,3 +8,5 @@ frontend/dist/
 *.key
 .env
 .env.*
+.vercel/
+.DS_Store
